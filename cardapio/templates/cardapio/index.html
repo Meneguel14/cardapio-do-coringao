@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cardápio do Timão</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #f2f2f2;
+            color: #111;
+        }
+        header {
+            background: #000;
+            color: #fff;
+            text-align: center;
+            padding: 28px 16px 22px;
+            border-bottom: 6px solid #fff;
+            box-shadow: 0 6px 0 #000;
+        }
+        header h1 { margin: 0; font-size: 2rem; letter-spacing: 2px; text-transform: uppercase; }
+        header p { margin: 6px 0 0; color: #ccc; font-style: italic; }
+        main { max-width: 820px; margin: 30px auto; padding: 0 16px; }
+        section {
+            background: #fff;
+            border: 2px solid #000;
+            border-radius: 8px;
+            padding: 18px 20px;
+            margin-bottom: 24px;
+        }
+        h2 { margin-top: 0; border-bottom: 2px solid #000; padding-bottom: 6px; }
+        h3 { margin: 20px 0 8px; text-transform: uppercase; font-size: 1rem; letter-spacing: 1px; }
+        form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        form .inteiro { grid-column: 1 / -1; }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #999;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+        button {
+            background: #000;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { background: #333; }
+        button.secundario { background: #fff; color: #000; border: 1px solid #000; }
+        button.secundario:hover { background: #eee; }
+        button.perigo { background: #b00020; }
+        #mensagem { color: #b00020; font-weight: bold; min-height: 1.2em; margin: 10px 0 0; }
+        #mensagem.sucesso { color: #1b5e20; }
+        ul { list-style: none; padding: 0; margin: 0; }
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px dashed #bbb;
+        }
+        li .info strong { font-size: 1.05rem; }
+        li .info small { display: block; color: #555; }
+        li .preco { font-weight: bold; white-space: nowrap; }
+        li .acoes { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+        li.esgotado .info { color: #999; text-decoration: line-through; }
+        .selo {
+            display: inline-block;
+            background: #b00020;
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-left: 6px;
+            text-decoration: none;
+        }
+        footer { text-align: center; color: #666; padding: 10px 0 30px; font-size: 0.85rem; }
+        @media (max-width: 600px) {
+            form { grid-template-columns: 1fr; }
+            li { flex-direction: column; align-items: flex-start; }
+            li .acoes { justify-content: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>&#9875; Cardápio do Timão</h1>
+        <p>Restaurante temático do Sport Club Corinthians Paulista</p>
+    </header>
+
+    <main>
+        <section>
+            <h2>Cadastrar prato</h2>
+            <form id="formulario">
+                <input type="text" id="nome" placeholder="Nome do prato" class="inteiro">
+                <input type="text" id="descricao" placeholder="Descrição (opcional)" class="inteiro">
+                <select id="categoria">
+                    <option value="">Categoria</option>
+                    <option value="Entrada">Entrada</option>
+                    <option value="Prato principal">Prato principal</option>
+                    <option value="Sobremesa">Sobremesa</option>
+                    <option value="Bebida">Bebida</option>
+                </select>
+                <input type="number" id="preco" placeholder="Preço (R$)" step="0.01" min="0">
+                <button type="submit" class="inteiro">Cadastrar no cardápio</button>
+            </form>
+            <p id="mensagem"></p>
+        </section>
+
+        <section>
+            <h2>Cardápio</h2>
+            <div id="cardapio"></div>
+        </section>
+    </main>
+
+    <footer>Vai, Corinthians! &mdash; Trabalho final de Programação para Internet</footer>
+
+    <script>
+        const API = "/api/pratos/";
+        const cardapio = document.getElementById("cardapio");
+        const formulario = document.getElementById("formulario");
+        const mensagem = document.getElementById("mensagem");
+        const ORDEM = ["Entrada", "Prato principal", "Sobremesa", "Bebida"];
+
+        function formatarPreco(valor) {
+            return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+        }
+
+        function mostrarMensagem(texto, sucesso) {
+            mensagem.textContent = texto;
+            mensagem.className = sucesso ? "sucesso" : "";
+        }
+
+        async function carregarPratos() {
+            const resposta = await fetch(API);
+            const dados = await resposta.json();
+
+            cardapio.innerHTML = "";
+            if (dados.pratos.length === 0) {
+                cardapio.textContent = "Nenhum prato cadastrado ainda.";
+                return;
+            }
+
+            for (const categoria of ORDEM) {
+                const pratosDaCategoria = dados.pratos.filter(p => p.categoria === categoria);
+                if (pratosDaCategoria.length === 0) continue;
+
+                const titulo = document.createElement("h3");
+                titulo.textContent = categoria;
+                const lista = document.createElement("ul");
+
+                for (const prato of pratosDaCategoria) {
+                    lista.appendChild(criarItem(prato));
+                }
+                cardapio.append(titulo, lista);
+            }
+        }
+
+        function criarItem(prato) {
+            const item = document.createElement("li");
+            if (!prato.disponivel) item.className = "esgotado";
+
+            const info = document.createElement("div");
+            info.className = "info";
+            const nome = document.createElement("strong");
+            nome.textContent = prato.nome;
+            info.appendChild(nome);
+            if (!prato.disponivel) {
+                const selo = document.createElement("span");
+                selo.className = "selo";
+                selo.textContent = "ESGOTADO";
+                info.appendChild(selo);
+            }
+            if (prato.descricao) {
+                const descricao = document.createElement("small");
+                descricao.textContent = prato.descricao;
+                info.appendChild(descricao);
+            }
+
+            const preco = document.createElement("span");
+            preco.className = "preco";
+            preco.textContent = formatarPreco(prato.preco);
+
+            const acoes = document.createElement("div");
+            acoes.className = "acoes";
+
+            const botaoDisponivel = document.createElement("button");
+            botaoDisponivel.className = "secundario";
+            botaoDisponivel.textContent = prato.disponivel ? "Marcar esgotado" : "Voltar ao cardápio";
+            botaoDisponivel.onclick = () => alterarDisponivel(prato);
+
+            const botaoPreco = document.createElement("button");
+            botaoPreco.className = "secundario";
+            botaoPreco.textContent = "Alterar preço";
+            botaoPreco.onclick = () => alterarPreco(prato);
+
+            const botaoExcluir = document.createElement("button");
+            botaoExcluir.className = "perigo";
+            botaoExcluir.textContent = "Excluir";
+            botaoExcluir.onclick = () => excluirPrato(prato);
+
+            acoes.append(preco, botaoDisponivel, botaoPreco, botaoExcluir);
+            item.append(info, acoes);
+            return item;
+        }
+
+        formulario.addEventListener("submit", async (evento) => {
+            evento.preventDefault();
+
+            const novoPrato = {
+                nome: document.getElementById("nome").value,
+                descricao: document.getElementById("descricao").value,
+                categoria: document.getElementById("categoria").value,
+                preco: document.getElementById("preco").value,
+            };
+
+            const resposta = await fetch(API, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(novoPrato),
+            });
+
+            if (resposta.status === 201) {
+                const prato = await resposta.json();
+                mostrarMensagem(prato.nome + " entrou em campo no cardápio!", true);
+                formulario.reset();
+                carregarPratos();
+            } else {
+                const dados = await resposta.json();
+                mostrarMensagem(dados.erro, false);
+            }
+        });
+
+        async function alterarDisponivel(prato) {
+            await fetch(API + prato.id + "/", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ disponivel: !prato.disponivel }),
+            });
+            carregarPratos();
+        }
+
+        async function alterarPreco(prato) {
+            const novoPreco = prompt("Novo preço de " + prato.nome + " (R$):", prato.preco);
+            if (novoPreco === null) return;
+
+            const resposta = await fetch(API + prato.id + "/", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ preco: novoPreco.replace(",", ".") }),
+            });
+            if (resposta.status === 200) {
+                mostrarMensagem("Preço de " + prato.nome + " atualizado.", true);
+            } else {
+                const dados = await resposta.json();
+                mostrarMensagem(dados.erro, false);
+            }
+            carregarPratos();
+        }
+
+        async function excluirPrato(prato) {
+            if (!confirm("Excluir \"" + prato.nome + "\" do cardápio?")) {
+                return;
+            }
+            await fetch(API + prato.id + "/", { method: "DELETE" });
+            mostrarMensagem(prato.nome + " foi substituído e saiu do cardápio.", true);
+            carregarPratos();
+        }
+
+        carregarPratos();
+    </script>
+</body>
+</html>
