@@ -1,0 +1,355 @@
+/* ===== Cardápio do Coringão ===== */
+:root {
+    --preto: #0b0b0b;
+    --preto-2: #1a1a1a;
+    --branco: #ffffff;
+    --cinza: #f1f1f1;
+    --cinza-texto: #6b6b6b;
+    --vermelho: #e2231a;
+    --verde: #1b7a3a;
+    --raio: 14px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Montserrat", Arial, Helvetica, sans-serif;
+    background: var(--cinza);
+    color: var(--preto);
+}
+
+h1, h2, h3, .titulo-fonte {
+    font-family: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+    letter-spacing: 1.5px;
+    font-weight: 400;
+}
+
+/* ---------- Topo com a arquibancada ---------- */
+.topo {
+    position: relative;
+    min-height: 460px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--branco);
+    background:
+        linear-gradient(180deg, rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, .75) 70%, var(--preto) 100%),
+        url("../img/banner.jpg") center 35% / cover no-repeat;
+    padding: 60px 16px 80px;
+}
+
+.topo::after {                       /* listras alvinegras no rodapé do topo */
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 12px;
+    background: repeating-linear-gradient(90deg, var(--preto) 0 40px, var(--branco) 40px 80px);
+}
+
+.topo .escudo {
+    width: 130px;
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .6));
+    animation: entrar .8s ease-out;
+}
+
+.topo h1 {
+    font-size: clamp(3rem, 9vw, 5.5rem);
+    margin: 12px 0 0;
+    line-height: .95;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, .7);
+}
+
+.topo h1 span { color: var(--vermelho); }
+
+.topo p {
+    margin: 12px 0 0;
+    font-size: 1.05rem;
+    color: #ddd;
+}
+
+.topo .chamada {
+    display: inline-block;
+    margin-top: 22px;
+    padding: 12px 26px;
+    border: 2px solid var(--branco);
+    border-radius: 999px;
+    color: var(--branco);
+    text-decoration: none;
+    font-weight: 700;
+    letter-spacing: 1px;
+    transition: background .2s, color .2s;
+}
+
+.topo .chamada:hover { background: var(--branco); color: var(--preto); }
+
+@keyframes entrar {
+    from { opacity: 0; transform: translateY(-20px) scale(.9); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Conteúdo ---------- */
+main {
+    max-width: 1080px;
+    margin: -40px auto 0;
+    padding: 0 16px 40px;
+    position: relative;
+    z-index: 1;
+}
+
+.painel {
+    background: var(--branco);
+    border-radius: var(--raio);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .08);
+    overflow: hidden;
+    margin-bottom: 32px;
+}
+
+/* ---------- Cadastro com a foto do jogador ---------- */
+.cadastro {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+}
+
+.cadastro .foto {
+    position: relative;
+    background: url("../img/jogador.webp") 50% 15% / cover no-repeat;
+    min-height: 360px;
+}
+
+.cadastro .foto::after {
+    content: "Monte o time da cozinha";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 50px 20px 18px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, .85));
+    color: var(--branco);
+    font-family: "Bebas Neue", Impact, sans-serif;
+    font-size: 1.9rem;
+    letter-spacing: 1.5px;
+}
+
+.cadastro .formulario-area { padding: 28px; }
+
+.cadastro h2 {
+    font-size: 2.2rem;
+    margin: 0 0 4px;
+}
+
+.cadastro .dica {
+    color: var(--cinza-texto);
+    margin: 0 0 18px;
+    font-size: .92rem;
+}
+
+form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+form .inteiro { grid-column: 1 / -1; }
+
+label {
+    display: block;
+    font-size: .78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    margin-bottom: 4px;
+}
+
+input, select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font: inherit;
+    background: var(--branco);
+    transition: border-color .2s;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--preto);
+}
+
+button {
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    transition: transform .1s, background .2s, color .2s;
+}
+
+button:active { transform: scale(.97); }
+
+.botao-principal {
+    background: var(--preto);
+    color: var(--branco);
+    padding: 14px;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.botao-principal:hover { background: var(--vermelho); }
+
+#mensagem {
+    margin: 14px 0 0;
+    min-height: 1.3em;
+    font-weight: 700;
+    color: var(--vermelho);
+}
+
+#mensagem.sucesso { color: var(--verde); }
+
+/* ---------- Cardápio ---------- */
+.cardapio-area { padding: 28px; }
+
+.cardapio-area > h2 {
+    font-size: 2.6rem;
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.cardapio-area > h2 img { width: 38px; }
+
+.categoria {
+    margin: 26px 0 14px;
+    font-size: 1.7rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.categoria::after {
+    content: "";
+    flex: 1;
+    height: 4px;
+    background: repeating-linear-gradient(90deg, var(--preto) 0 14px, transparent 14px 22px);
+}
+
+.grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+}
+
+.prato {
+    border: 2px solid var(--preto);
+    border-radius: var(--raio);
+    padding: 16px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    background: var(--branco);
+    transition: transform .15s, box-shadow .15s;
+}
+
+.prato:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 0 var(--preto);
+}
+
+.prato .cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.prato h4 {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.prato .preco {
+    background: var(--preto);
+    color: var(--branco);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-weight: 700;
+    white-space: nowrap;
+    font-size: .9rem;
+}
+
+.prato p {
+    margin: 0;
+    color: var(--cinza-texto);
+    font-size: .88rem;
+    flex: 1;
+}
+
+.prato .acoes {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+.prato .acoes button {
+    font-size: .78rem;
+    padding: 7px 10px;
+    background: var(--cinza);
+    color: var(--preto);
+}
+
+.prato .acoes button:hover { background: var(--preto); color: var(--branco); }
+.prato .acoes .perigo { margin-left: auto; color: var(--vermelho); }
+.prato .acoes .perigo:hover { background: var(--vermelho); color: var(--branco); }
+
+.prato.esgotado { border-style: dashed; border-color: #aaa; }
+.prato.esgotado h4,
+.prato.esgotado p { opacity: .45; }
+.prato.esgotado .preco { background: #aaa; text-decoration: line-through; }
+
+.selo {
+    position: absolute;
+    top: -11px;
+    left: 14px;
+    background: var(--vermelho);
+    color: var(--branco);
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 4px;
+}
+
+.vazio { color: var(--cinza-texto); }
+
+/* ---------- Rodapé ---------- */
+footer {
+    background: var(--preto);
+    color: #bbb;
+    text-align: center;
+    padding: 28px 16px;
+    font-size: .88rem;
+}
+
+footer strong {
+    display: block;
+    color: var(--branco);
+    font-family: "Bebas Neue", Impact, sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    font-weight: 400;
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 760px) {
+    .topo { min-height: 380px; }
+    .topo .escudo { width: 100px; }
+    .cadastro { grid-template-columns: 1fr; }
+    .cadastro .foto { min-height: 260px; }
+    form { grid-template-columns: 1fr; }
+    .grade { grid-template-columns: 1fr; }
+    .cadastro .formulario-area, .cardapio-area { padding: 20px; }
+}

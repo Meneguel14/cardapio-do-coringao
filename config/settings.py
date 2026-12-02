@@ -117,6 +117,9 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+# Pasta com as imagens e estilos do site (servida em /static/)
+STATICFILES_DIRS = [BASE_DIR / 'public']
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration

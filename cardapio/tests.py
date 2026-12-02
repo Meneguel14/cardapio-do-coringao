@@ -83,4 +83,4 @@ class ApiPratosTest(TestCase):
     def test_pagina(self):
         resposta = self.client.get("/")
         self.assertEqual(resposta.status_code, 200)
-        self.assertContains(resposta, "Cardápio do Timão")
+        self.assertContains(resposta, "Cardápio do Coringão")

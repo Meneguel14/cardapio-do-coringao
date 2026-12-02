@@ -88,7 +88,7 @@ def prato_detalhe(request, id):
     try:
         prato = Prato.objects.get(id=id)
     except Prato.DoesNotExist:
-        return JsonResponse({"erro": "Prato não encontrado no cardápio do Timão."}, status=404)
+        return JsonResponse({"erro": "Prato não encontrado no cardápio do Coringão."}, status=404)
 
     if request.method == "GET":
         return JsonResponse(prato_para_dict(prato))

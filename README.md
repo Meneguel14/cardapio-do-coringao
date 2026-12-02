@@ -1,4 +1,4 @@
-# API do Cardápio do Timão
+# API do Cardápio do Coringão
 
 Trabalho final de Programação para Internet (UENP – Campus Luiz Meneghel).
 
@@ -122,6 +122,9 @@ cardapio/
     tests.py                testes das rotas e códigos de status
     templates/cardapio/
         index.html          página que consome a API com fetch
+public/
+    css/estilo.css          estilo da página
+    img/                    escudo, banner, foto e favicon
 db.sqlite3                  banco com os dados de teste
 requirements.txt
 ```
