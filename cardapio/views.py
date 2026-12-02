@@ -8,6 +8,8 @@ from django.views.decorators.csrf import csrf_exempt
 from .models import Prato
 
 CATEGORIAS_VALIDAS = [valor for valor, _ in Prato.CATEGORIAS]
+PRECO_MAXIMO = Decimal("99999.99")  # limite do campo preco no model
+ERRO_PRECO = "O campo preco deve ser um número entre 0 e 99999.99."
 
 
 def prato_para_dict(prato):
@@ -27,9 +29,24 @@ def validar_preco(valor):
         preco = Decimal(str(valor))
     except (InvalidOperation, ValueError):
         return None
-    if preco < 0:
+    # is_finite() recusa valores especiais como NaN e Infinity
+    if not preco.is_finite() or preco < 0 or preco > PRECO_MAXIMO:
         return None
-    return preco
+    return preco.quantize(Decimal("0.01"))
+
+
+def erro_nos_textos(dados):
+    """Confere nome e descricao, se enviados. Devolve a mensagem de erro ou None."""
+    for campo, tamanho in [("nome", 100), ("descricao", 255)]:
+        if campo not in dados:
+            continue
+        if not isinstance(dados[campo], str):
+            return f"O campo {campo} deve ser um texto."
+        if len(dados[campo]) > tamanho:
+            return f"O campo {campo} deve ter no máximo {tamanho} caracteres."
+    if "nome" in dados and not dados["nome"].strip():
+        return "O campo nome não pode ficar vazio."
+    return None
 
 
 @csrf_exempt
@@ -43,7 +60,7 @@ def pratos(request):
     if request.method == "POST":
         try:
             dados = json.loads(request.body)
-        except json.JSONDecodeError:
+        except ValueError:
             return JsonResponse({"erro": "JSON inválido."}, status=400)
         if not isinstance(dados, dict):
             return JsonResponse({"erro": "Envie um objeto JSON."}, status=400)
@@ -58,6 +75,10 @@ def pratos(request):
                     {"erro": f"O campo {campo} é obrigatório."}, status=400
                 )
 
+        erro = erro_nos_textos(dados)
+        if erro:
+            return JsonResponse({"erro": erro}, status=400)
+
         if dados["categoria"] not in CATEGORIAS_VALIDAS:
             return JsonResponse(
                 {"erro": "Categoria inválida. Use: " + ", ".join(CATEGORIAS_VALIDAS) + "."},
@@ -67,7 +88,7 @@ def pratos(request):
         preco = validar_preco(dados["preco"])
         if preco is None:
             return JsonResponse(
-                {"erro": "O campo preco deve ser um número maior ou igual a zero."},
+                {"erro": ERRO_PRECO},
                 status=400,
             )
 
@@ -96,7 +117,7 @@ def prato_detalhe(request, id):
     if request.method == "PUT":
         try:
             dados = json.loads(request.body)
-        except json.JSONDecodeError:
+        except ValueError:
             return JsonResponse({"erro": "JSON inválido."}, status=400)
         if not isinstance(dados, dict):
             return JsonResponse({"erro": "Envie um objeto JSON."}, status=400)
@@ -105,8 +126,9 @@ def prato_detalhe(request, id):
                 {"erro": "O campo disponivel deve ser true ou false."}, status=400
             )
 
-        if "nome" in dados and not dados["nome"]:
-            return JsonResponse({"erro": "O campo nome não pode ficar vazio."}, status=400)
+        erro = erro_nos_textos(dados)
+        if erro:
+            return JsonResponse({"erro": erro}, status=400)
 
         if "categoria" in dados and dados["categoria"] not in CATEGORIAS_VALIDAS:
             return JsonResponse(
@@ -118,7 +140,7 @@ def prato_detalhe(request, id):
             preco = validar_preco(dados["preco"])
             if preco is None:
                 return JsonResponse(
-                    {"erro": "O campo preco deve ser um número maior ou igual a zero."},
+                    {"erro": ERRO_PRECO},
                     status=400,
                 )
             prato.preco = preco

@@ -77,7 +77,8 @@ Validações que devolvem **400** com `{"erro": "..."}`:
 - JSON inválido no corpo da requisição;
 - `nome`, `categoria` ou `preco` faltando no POST (ex.: `"O campo nome é obrigatório."`);
 - `categoria` fora das opções;
-- `preco` que não é número ou é negativo;
+- `preco` que não é número, é negativo ou passa de 99999.99;
+- `nome` ou `descricao` que não é texto ou passa do tamanho máximo (100 e 255 caracteres);
 - `disponivel` que não é `true`/`false`.
 
 ## Testando pelo console do navegador

@@ -52,6 +52,35 @@ class ApiPratosTest(TestCase):
         })
         self.assertEqual(resposta.status_code, 400)
 
+    def test_precos_fora_do_limite(self):
+        for preco in ["NaN", "Infinity", -1, 100000, 99999999]:
+            with self.subTest(preco=preco):
+                resposta = self.enviar("POST", "/api/pratos/", {
+                    "nome": "Pastel", "categoria": "Entrada", "preco": preco,
+                })
+                self.assertEqual(resposta.status_code, 400)
+                resposta = self.enviar(
+                    "PUT", f"/api/pratos/{self.prato.id}/", {"preco": preco}
+                )
+                self.assertEqual(resposta.status_code, 400)
+        self.assertEqual(self.client.get("/api/pratos/").status_code, 200)
+
+    def test_preco_maximo(self):
+        resposta = self.enviar("POST", "/api/pratos/", {
+            "nome": "Pastel", "categoria": "Entrada", "preco": "99999.99",
+        })
+        self.assertEqual(resposta.status_code, 201)
+        self.assertEqual(self.client.get("/api/pratos/").status_code, 200)
+
+    def test_textos_invalidos(self):
+        for dados in [{"descricao": None}, {"nome": 123}, {"nome": "   "}, {"nome": "a" * 101}]:
+            with self.subTest(dados=dados):
+                novo = {"nome": "Pastel", "categoria": "Entrada", "preco": 20, **dados}
+                resposta = self.enviar("POST", "/api/pratos/", novo)
+                self.assertEqual(resposta.status_code, 400)
+                resposta = self.enviar("PUT", f"/api/pratos/{self.prato.id}/", dados)
+                self.assertEqual(resposta.status_code, 400)
+
     def test_cadastrar_json_invalido(self):
         resposta = self.client.post("/api/pratos/", "{", content_type="application/json")
         self.assertEqual(resposta.status_code, 400)
